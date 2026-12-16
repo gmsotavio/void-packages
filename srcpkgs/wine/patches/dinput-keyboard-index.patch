@@ -1,0 +1,45 @@
+--- a/dlls/dinput/keyboard.c	2026-11-17 01:21:07.038866420 -0300
++++ b/dlls/dinput/keyboard.c	2026-11-17 01:21:07.052280189 -0300
+@@ -39,6 +39,7 @@
+ struct keyboard
+ {
+     struct dinput_device base;
++    BOOL objects_ready;
+ };
+ 
+ static inline struct keyboard *impl_from_IDirectInputDevice8W( IDirectInputDevice8W *iface )
+@@ -219,7 +220,9 @@
+         else if (dik == DIK_PAUSE) impl->base.object_properties[index++].scan_code = 0x45;
+         else if (dik < 0x80) impl->base.object_properties[index++].scan_code = dik;
+         else impl->base.object_properties[index++].scan_code = (dik - 0x80) << 8 | 0x00e0;
++        if (index >= impl->base.device_format.dwNumObjs) break;
+     }
++    impl->objects_ready = TRUE;
+ 
+     *out = &impl->base.IDirectInputDevice8W_iface;
+     return DI_OK;
+@@ -280,6 +283,7 @@
+         .dwType = DIDFT_PSHBUTTON | DIDFT_MAKEINSTANCE( DIK_ESCAPE ),
+     };
+     DWORD index, i, dik;
++    int object;
+     BOOL ret;
+ 
+     for (i = 0, index = 0; i < 512; ++i)
+@@ -288,7 +292,15 @@
+         if (!(dik = map_dik_code( i, 0, subtype, impl->base.dinput->dwVersion ))) continue;
+         instance.dwOfs = dik;
+         instance.dwType = DIDFT_PSHBUTTON | DIDFT_MAKEINSTANCE( dik );
+-        ret = try_enum_object( &impl->base, filter, flags, callback, index++, &instance, context );
++        if (impl->objects_ready)
++        {
++            /* The set of named keys can change after the device was created (e.g. when the
++             * keyboard layout changes), so use the index the key got at creation time and
++             * skip keys that did not exist then, instead of overflowing the object arrays. */
++            if ((object = dinput_device_object_index_from_id( iface, instance.dwType )) < 0) continue;
++            ret = try_enum_object( &impl->base, filter, flags, callback, object, &instance, context );
++        }
++        else ret = try_enum_object( &impl->base, filter, flags, callback, index++, &instance, context );
+         if (ret != DIENUM_CONTINUE) return DIENUM_STOP;
+     }
+ 
