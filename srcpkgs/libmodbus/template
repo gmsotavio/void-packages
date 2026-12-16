@@ -1,0 +1,22 @@
+# Template file for 'libmodbus'
+pkgname=libmodbus
+version=3.2.0
+revision=1
+build_style=gnu-configure
+short_desc="Library to send/receive data according to the Modbus protocol"
+maintainer="Otavio Gomes <otaviogomes@protonmail.com>"
+license="LGPL-2.1-or-later"
+homepage="https://libmodbus.org/"
+changelog="https://raw.githubusercontent.com/stephane/libmodbus/master/NEWS.md"
+distfiles="https://github.com/stephane/libmodbus/releases/download/v${version}/libmodbus-${version}.tar.gz"
+checksum=72239f319b9b8483e3d393c5a60865d734fcff18a8abbb2486e389834a2f6ef1
+
+libmodbus-devel_package() {
+	depends="${sourcepkg}>=${version}_${revision}"
+	short_desc+=" - development files"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+		vmove "usr/lib/*.so"
+	}
+}
