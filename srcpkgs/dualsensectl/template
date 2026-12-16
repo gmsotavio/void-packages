@@ -1,0 +1,18 @@
+# Template file for 'dualsensectl'
+pkgname=dualsensectl
+version=0.7
+revision=1
+build_style=meson
+hostmakedepends="pkg-config"
+makedepends="dbus-devel eudev-libudev-devel hidapi-devel"
+short_desc="Tool for controlling Sony PlayStation 5 DualSense controllers"
+maintainer="Otavio Gomes <otaviogomes@protonmail.com>"
+license="GPL-2.0-or-later"
+homepage="https://github.com/nowrep/dualsensectl"
+distfiles="https://github.com/nowrep/dualsensectl/archive/refs/tags/v${version}.tar.gz"
+checksum=a615304596925738b12d0a499f31e1fe0cc3653da230edfe7c68637098ce6b72
+
+post_install() {
+	vcompletion completion/dualsensectl bash
+	vcompletion completion/_dualsensectl zsh
+}
