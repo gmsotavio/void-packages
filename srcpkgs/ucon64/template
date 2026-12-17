@@ -4,6 +4,8 @@ version=2.2.2
 revision=1
 build_wrksrc=src
 build_style=gnu-configure
+# use the kernel ppdev driver for parallel port backup units instead of raw
+# x86 port I/O (iopl/inb/outb), which only builds on x86 with glibc
 configure_args="--enable-ppdev --with-libdiscmage --with-libusb"
 makedepends="zlib-devel libusb-compat-devel"
 short_desc="Video game backup tool and emulator Swiss Army knife"
