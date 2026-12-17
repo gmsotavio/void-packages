@@ -1,0 +1,19 @@
+# Template file for 'mbpoll'
+pkgname=mbpoll
+version=1.5.4
+revision=1
+build_style=cmake
+configure_args="-DBUILD_TESTING=OFF"
+hostmakedepends="pkg-config"
+makedepends="libmodbus-devel"
+short_desc="Command line utility to communicate with Modbus slave (RTU or TCP)"
+maintainer="Otavio Gomes <otaviogomes@protonmail.com>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/epsilonrt/mbpoll"
+distfiles="https://github.com/epsilonrt/mbpoll/archive/refs/tags/v${version}.tar.gz"
+checksum=a9bcc3afa3b85b3794505d07827873ead280d96a94769d236892eb8a4fb9956f
+
+post_patch() {
+	# version is taken from "git describe", which isn't available in tarballs
+	vsed -i -e "s/set(str v1.0-0)/set(str v${version}-0)/" cmake/GitVersion.cmake
+}
