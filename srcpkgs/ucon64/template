@@ -1,0 +1,34 @@
+# Template file for 'ucon64'
+pkgname=ucon64
+version=2.2.2
+revision=1
+build_wrksrc=src
+build_style=gnu-configure
+# use the kernel ppdev driver for parallel port backup units instead of raw
+# x86 port I/O (iopl/inb/outb), which only builds on x86 with glibc
+configure_args="--enable-ppdev --with-libdiscmage --with-libusb"
+makedepends="zlib-devel libusb-compat-devel"
+short_desc="Video game backup tool and emulator Swiss Army knife"
+maintainer="Otavio Gomes <otaviogomes@protonmail.com>"
+license="GPL-2.0-or-later"
+homepage="https://ucon64.sourceforge.io/"
+distfiles="${SOURCEFORGE_SITE}/ucon64/ucon64/ucon64-${version}/ucon64-${version}-src.tar.gz"
+checksum=e100ad4a30f6c19abde98e361c6a0ecac4e40477f54cfb75498c5ccd21fb3a18
+
+post_patch() {
+	# let xbps-src strip the binaries
+	vsed -i -e '/^LDFLAGS+=-s$/d' Makefile libdiscmage/Makefile.in
+	# look for libdiscmage in the system location by default
+	vsed -i -e 's|PROPERTY_MODE_DIR ("ucon64") "discmage.so"|"/usr/lib/ucon64/discmage.so"|' \
+		ucon64_misc.c
+}
+
+do_install() {
+	vbin ucon64
+	vinstall libdiscmage/discmage.so 755 usr/lib/ucon64
+	cd ..
+	for f in *.html; do
+		vdoc "$f"
+	done
+	vcopy images usr/share/doc/ucon64
+}
